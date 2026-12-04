@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sana Özel</title>
+<meta property="og:title" content="Sana Özel">
+<meta property="og:description" content=" ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme="dark"],:root[data-theme="light"]{--bg:#000;--ink:#f3e9cf;--line:rgba(243,233,207,.38);color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink)}
+main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(.5rem,2.2svh,1.3rem);padding:12px 16px}
+canvas{display:block;width:min(100%,520px,calc((100svh - 230px)*.7333));height:auto;aspect-ratio:11/15}
+#cap{margin:0;min-height:2.6em;text-align:center;white-space:pre-line;font:italic 500 clamp(1.55rem,6.6vw,2.4rem)/1.3 "Cormorant Garamond",Georgia,"Times New Roman",serif}
+.typing #tx::after{content:"";display:inline-block;width:2px;height:.95em;margin-left:3px;background:var(--ink);vertical-align:-.1em}
+button{font:500 .9rem system-ui,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:.8rem 1.3rem;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<canvas id="c" role="img" aria-label="Sana Özel"></canvas>
+<p id="cap" aria-label="Herkes çiçek alır, Ben senin için kodladım."><span id="tx" aria-hidden="true"></span></p>
+<button id="re" type="button">Tekrar oynat</button>
+</main>
+<script>
+(()=>{
+const GW=110,GH=150,cv=document.getElementById('c'),ctx=cv.getContext('2d'),src=document.createElement('canvas');
+src.width=GW;src.height=GH;
+const s=src.getContext('2d',{willReadFrequently:true});
+const tx=document.getElementById('tx'),cp=document.getElementById('cap'),btn=document.getElementById('re');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),eo=x=>1-(1-x)*(1-x),e3=x=>1-Math.pow(1-x,3);
+const Q=(a,c,h,u)=>(1-u)*(1-u)*a+2*(1-u)*u*c+u*u*h;
+const C={
+red:{a:'#d62839',b:'#f0505f',v:'#6e0c1b',s:'#ffd166',u:'#c81f33'},
+pink:{a:'#de4f99',b:'#f693c4',v:'#821b50',s:'#ffd166',u:'#d63f8a'},
+gold:{a:'#f0bf2c',b:'#ffe074',v:'#b36f14',s:'#7a3410',u:'#e0aa1c'},
+cream:{a:'#ecd8be',b:'#fff3e2',v:'#c4804f',s:'#cf6428',u:'#e6cdae'},
+peach:{a:'#e8996a',b:'#f8c8a0',v:'#a3431a',s:'#5e240f',u:'#dc8756'},
+dark:{a:'#98192e',b:'#c42a41',v:'#44081a',s:'#ffd166',u:'#8f1429'},
+rose:{a:'#d84d7c',b:'#f28fab',v:'#79183a',s:'#ffd166',u:'#c9406b'}};
+// x, y, yarıçap, dönüş, eğim, renk, en fazla açılma (0.1 = tomurcuk)
+const F=[[54,42,21,-.4,.85,'red',1],[33,64,19,.3,.8,'pink',1],[30,38,15,.9,.85,'gold',1],[75,58,19,-.2,.8,'cream',1],
+[53,73,18,.6,.8,'peach',1],[84,82,14,.1,.85,'gold',1],[80,35,13,.5,.85,'dark',1],[19,88,12,-.5,.85,'rose',1],
+[63,21,11,0,1,'red',.1],[41,22,10,0,1,'pink',.1],[93,61,10,0,1,'gold',.1]];
+const ORD=[8,9,10,6,2,0,3,1,7,5,4],GR=['#2f8f3a','#4cae4a','#79c768','#3a9a42'];
+const G=[];for(let i=0;i<14;i++)G.push([45+i*1.5,-.75+i*.115+((i*37)%5-2)*.05,36+(i*53)%34,.1+i*.14]);
+
+function leaf(x,y,a,L,w,col){s.save();s.translate(x,y);s.rotate(a);s.fillStyle=col;s.beginPath();s.moveTo(0,0);
+s.quadraticCurveTo(L*.5,-w,L,0);s.quadraticCurveTo(L*.5,w*.55,0,0);s.fill();s.restore()}
+
+function lily(x,y,r,rot,tl,b,c){
+ s.save();s.translate(x,y);s.rotate(rot);s.scale(1,tl);
+ if(b<.12){s.fillStyle=c.u;s.beginPath();s.ellipse(0,0,r*.2,r*.42,0,0,7);s.fill();s.restore();return}
+ const L=r*(.3+.7*b),w=r*(.13+.2*b);
+ for(let i=0;i<6;i++){
+  const l=L*(i&1?.86:1),g=s.createLinearGradient(0,0,l,0),m=i&1?c.b:c.a;
+  g.addColorStop(0,c.v);g.addColorStop(.5,m);g.addColorStop(1,m);
+  s.save();s.rotate(i*Math.PI/3+b*.2);
+  s.fillStyle=g;s.beginPath();s.moveTo(0,0);
+  s.bezierCurveTo(l*.25,-w*1.1,l*.8,-w*.9,l,0);s.bezierCurveTo(l*.8,w*.9,l*.25,w*1.1,0,0);s.fill();
+  s.strokeStyle=c.v;s.lineWidth=.6;s.beginPath();s.moveTo(l*.15,0);s.lineTo(l*.75,0);s.stroke();
+  s.restore();
+ }
+ s.fillStyle=c.s;
+ for(let i=0;i<5;i++){const a=i*1.26+.3;s.beginPath();s.arc(Math.cos(a)*r*.22*b,Math.sin(a)*r*.22*b,.9,0,7);s.fill()}
+ s.restore();
+}
+
+function stem(i,t){
+ const f=F[i],b=50+(i*5)%14,sw=eo(clamp((t-6)/2))*Math.sin(t*.8+i*1.3)*.9,hx=f[0]+sw,hy=f[1];
+ return{b,hx,hy,cx:b+(hx-b)*.15+(i%2?-6:6),cy:148+(hy-148)*.55,p:eo(clamp((t-(.2+i*.18))/3))};
+}
+
+function scene(t){
+ s.clearRect(0,0,GW,GH);
+ G.forEach((g,j)=>{const k=eo(clamp((t-g[3])/2.6));if(k>0)leaf(g[0],148,-Math.PI/2+g[1],g[2]*k,3.4,GR[j%4])});
+ s.lineCap='round';s.strokeStyle='#3f9f45';s.lineWidth=1.3;
+ const S=F.map((_,i)=>stem(i,t));
+ S.forEach(m=>{
+  if(m.p<=0)return;
+  s.beginPath();s.moveTo(m.b,148);
+  for(let u=.04;u<m.p;u+=.04)s.lineTo(Q(m.b,m.cx,m.hx,u),Q(148,m.cy,m.hy,u));
+  s.lineTo(Q(m.b,m.cx,m.hx,m.p),Q(148,m.cy,m.hy,m.p));s.stroke();
+ });
+ S.forEach((m,i)=>{for(let k=0;k<3;k++){
+  const f=.34+k*.2,lg=clamp((m.p-f)/.3);if(lg<=0)continue;
+  const x=Q(m.b,m.cx,m.hx,f),y=Q(148,m.cy,m.hy,f),
+  dx=2*(1-f)*(m.cx-m.b)+2*f*(m.hx-m.cx),dy=2*(1-f)*(m.cy-148)+2*f*(m.hy-m.cy);
+  leaf(x,y,Math.atan2(dy,dx)+((i+k)%2?.9:-.9),(11+k*2)*eo(lg),3,GR[(i+k)%4]);
+ }});
+ for(const i of ORD){
+  const m=S[i],f=F[i];if(m.p<.4)continue;
+  const x=Q(m.b,m.cx,m.hx,m.p),y=Q(148,m.cy,m.hy,m.p),bl=f[6]*e3(clamp((t-(.2+i*.18+2.6))/2.6));
+  lily(x,y,f[2]*Math.min(1,m.p),f[3],f[4],bl,C[f[5]]);
+ }
+}
+
+let cs,OW,OH,img,buf;const ST=[];for(let i=0;i<46;i++)ST.push([(i*47+13)%GW,(i*89+7)%GH]);
+function fit(){
+ const d=Math.min(devicePixelRatio||1,2.5);
+ cs=clamp(Math.round(cv.clientWidth*d/GW),3,6);OW=GW*cs;OH=GH*cs;cv.width=OW;cv.height=OH;
+ img=ctx.createImageData(OW,OH);buf=new Uint32Array(img.data.buffer);
+}
+function dot(x,y,d,r,g,b){
+ const c=0xff000000|(b<<16)|(g<<8)|r,o=(cs-d)>>1;
+ for(let j=0;j<d;j++){let k=(y*cs+o+j)*OW+x*cs+o;for(let i=0;i<d;i++)buf[k++]=c}
+}
+function frame(t){
+ scene(t);
+ const px=s.getImageData(0,0,GW,GH).data,sd=Math.max(1,cs>>1);
+ buf.fill(0xff000000);
+ ST.forEach((q,i)=>{const v=(70+55*Math.sin(t*1.3+i*2))|0;dot(q[0],q[1],sd,v,v,v+12)});
+ for(let y=0,i=0;y<GH;y++)for(let x=0;x<GW;x++,i+=4){
+  if(px[i+3]<90)continue;
+  const f=.8+.2*(((x*73856093)^(y*19349663))&255)/255,r=px[i]*f|0,g=px[i+1]*f|0,b=px[i+2]*f|0;
+  dot(x,y,.3*r+.59*g+.11*b>110?Math.round(cs*.82):Math.round(cs*.5),r,g,b);
+ }
+ ctx.putImageData(img,0,0);
+}
+
+const TXT='Herkes çiçek alır,\nBen senin için kodladım.';
+let t0=performance.now(),raf=0,last='';
+function cap(t){
+ const n=clamp(Math.floor((t-6.3)*20),0,TXT.length),v=TXT.slice(0,n);
+ if(v!==last){tx.textContent=v;last=v}
+ cp.classList.toggle('typing',n>0&&n<TXT.length);
+}
+function tick(now){const t=RM?10:(now-t0)/1000;frame(t);cap(t);if(!RM)raf=requestAnimationFrame(tick)}
+function go(){cancelAnimationFrame(raf);t0=performance.now();raf=requestAnimationFrame(tick)}
+fit();
+addEventListener('resize',()=>{fit();if(RM)tick(0)});
+if(RM){btn.hidden=true;tick(0)}else{btn.onclick=cv.onclick=go;go()}
+})();
+</script>
+</body>
+</html>
